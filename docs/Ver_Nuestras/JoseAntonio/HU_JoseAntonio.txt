@@ -1,0 +1,141 @@
+--------------------------------------------------------------------------------
+1. GESTIÓN BÁSICA DE GASTOS Y CATEGORÍAS (GUI)
+--------------------------------------------------------------------------------
+
+HU-01: Registrar un gasto personal
+- Como: Usuario de la aplicación.
+- Quiero: Registrar un gasto indicando su cantidad, fecha y categoría.
+- Para: Llevar un control detallado de mis gastos personales.
+- Criterios de aceptación:
+  * El gasto debe quedar persistido en el sistema.
+  * Debe permitir seleccionar una categoría existente (predefinida o creada por el usuario).
+- Fragmento original: "Toda la información introducida en la aplicación debe ser persistida. La aplicación permitirá al usuario registrar de manera sencilla sus gastos personales, asociando a cada registro la cantidad y la fecha correspondiente y organizándolos en diferentes categorías predefinidas (como alimentación, transporte o entretenimiento)"
+
+HU-02: Gestionar categorías de gasto
+- Como: Usuario de la aplicación.
+- Quiero: Utilizar categorías predefinidas (alimentación, transporte, entretenimiento, etc.) y poder crear nuevas categorías.
+- Para: Organizar mis gastos según mis necesidades personales.
+- Criterios de aceptación:
+  * El sistema debe incluir categorías por defecto desde el inicio.
+  * Las nuevas categorías creadas deben guardarse de forma persistente y estar disponibles al registrar gastos.
+- Fragmento original: "organizándolos en diferentes categorías predefinidas (como alimentación, transporte o entretenimiento), con la posibilidad de crear nuevas categorías según sus necesidades."
+
+HU-03: Editar un gasto existente
+- Como: Usuario de la aplicación.
+- Quiero: Modificar los datos de un gasto ya registrado (cantidad, fecha o categoría).
+- Para: Corregir posibles errores o actualizar la información en cualquier momento.
+- Criterios de aceptación:
+  * Los cambios deben reflejarse inmediatamente en las vistas y persistirse en la base de datos.
+- Fragmento original: "Los gastos pueden ser editados o borrados en cualquier momento."
+
+HU-04: Borrar un gasto existente
+- Como: Usuario de la aplicación.
+- Quiero: Eliminar un gasto registrado previamente.
+- Para: Mantener mi registro de gastos limpio y preciso.
+- Criterios de aceptación:
+  * El gasto eliminado debe desaparecer de la base de datos y de todas las visualizaciones.
+- Fragmento original: "Los gastos pueden ser editados o borrados en cualquier momento."
+
+--------------------------------------------------------------------------------
+2. INTERFAZ DE LÍNEA DE COMANDOS (CLI)
+--------------------------------------------------------------------------------
+
+HU-05: Gestionar gastos desde la línea de comandos
+- Como: Usuario de la aplicación.
+- Quiero: Registrar, modificar y borrar gastos utilizando una interfaz de línea de comandos (CLI) básica.
+- Para: Poder gestionar mis gastos de forma rápida sin depender únicamente de la interfaz gráfica.
+- Criterios de aceptación:
+  * Las operaciones realizadas por CLI deben persistirse en el mismo almacenamiento que la interfaz gráfica.
+- Fragmento original: "Además de la interfaz gráfica antes comentada, el sistema debe ofrecer adicionalmente una línea de comandos básica para poder realizar el registro, modificación y borrado de un gasto. Por tanto, la gestión de gastos se podrá realizar desde una interfaz gráfica y desde la línea de comandos."
+
+--------------------------------------------------------------------------------
+3. VISUALIZACIÓN Y FILTRADO DE DATOS
+--------------------------------------------------------------------------------
+
+HU-06: Consultar gastos en formato lista/tabla
+- Como: Usuario de la aplicación.
+- Quiero: Visualizar todos mis gastos en una tabla o lista.
+- Para: Poder consultar fácilmente el detalle de cada registro.
+- Fragmento original: "El sistema ofrecerá diversas formas de presentar la información registrada. Entre ellas, se incluirá la consulta en formato de tabla/lista"
+
+HU-07: Visualizar distribución de gastos en gráficos
+- Como: Usuario de la aplicación.
+- Quiero: Ver gráficos de barras y/o circulares que representen mis gastos por categorías.
+- Para: Comprender de manera visual e intuitiva en qué categorías gasto más dinero.
+- Fragmento original: "así como la representación gráfica mediante diagramas de barras y/o circulares, que facilitarán la comprensión de la distribución de los gastos por categorías."
+
+HU-08: Visualizar gastos en un calendario (Opcional/Avanzado)
+- Como: Usuario de la aplicación.
+- Quiero: Ver mis gastos ubicados en un calendario (por ejemplo, usando CalendarFX).
+- Para: Tener una perspectiva temporal clara de cuándo se producen mis gastos.
+- Fragmento original: "Considerar el uso de visualizaciones avanzadas, como por ejemplo mostrar los gastos en un calendario (CalendarFX - https://dlsc-software-consulting-gmbh.github.io/CalendarFX/ usando una visualización Full Day, por ejemplo)."
+
+HU-09: Filtrar gastos
+- Como: Usuario de la aplicación.
+- Quiero: Filtrar la información de gastos mostrada por una lista de meses, por un intervalo de fechas personalizado, por una lista de categorías o por una combinación de estos criterios.
+- Para: Analizar gastos concretos (ej. gastos de "transporte" en "julio" y "agosto").
+- Criterios de aceptación:
+  * Los filtros deben poder combinarse entre sí dinámicamente.
+- Fragmento original: "Los datos presentados pueden ser filtrados. El sistema permitirá filtrar los gastos por una lista de meses, por intervalos de fechas personalizados, por una lista de categorías o por una combinación de cualquiera de estos filtros (por ejemplo: filtrar por gastos de 'transporte' en los meses de 'julio' y 'agosto')."
+
+--------------------------------------------------------------------------------
+4. SISTEMA DE ALERTAS Y NOTIFICACIONES
+--------------------------------------------------------------------------------
+
+HU-10: Configurar alertas de gasto
+- Como: Usuario de la aplicación.
+- Quiero: Definir límites de gasto semanales o mensuales, de forma global o vinculados a una categoría específica.
+- Para: Recibir un aviso si supero mi presupuesto (ej. "más de 500€ a la semana" o "más de 100€ al mes en videojuegos").
+- Fragmento original: "Asimismo, la aplicación incluirá un sistema de alertas configurable, en el que el usuario podrá establecer límites de gasto. Estas alertas podrán definirse de forma semanal, mensual y opcionalmente pueden estar además vinculadas a una categoría específica. Por ejemplo, "configurar una alerta si superamos los 500 euros de gasto a la semana" o "avisar si superamos los 100 euros al mes en videojuegos"."
+
+HU-11: Recibir notificaciones de alerta
+- Como: Usuario de la aplicación.
+- Quiero: Que el sistema genere una notificación cuando mis gastos superen el límite establecido en una alerta configurada.
+- Para: Ser consciente de que he excedido mi presupuesto.
+- Fragmento original: "Una vez superado el tope de gasto configurado en la alerta, el sistema generará una notificación que puede ser leída por el usuario."
+
+HU-12: Consultar historial de notificaciones
+- Como: Usuario de la aplicación.
+- Quiero: Acceder a un historial de las notificaciones pasadas.
+- Para: Poder revisar en cualquier momento qué alertas se han creado anteriormente.
+- Fragmento original: "El sistema debe permitir que las notificaciones pasadas puedan ser también revisadas en cualquier momento (es decir, debe haber un historial de notificaciones)."
+
+--------------------------------------------------------------------------------
+5. CUENTAS DE GASTO COMPARTIDAS
+--------------------------------------------------------------------------------
+
+HU-13: Crear una cuenta de gasto compartida equitativa
+- Como: Usuario de la aplicación.
+- Quiero: Crear una cuenta compartida indicando los nombres de las personas que la forman.
+- Para: Gestionar gastos comunes donde todos asumen el mismo porcentaje por defecto.
+- Criterios de aceptación:
+  * Inicialmente todas las personas tienen un saldo pendiente de 0 euros.
+  * Una vez creada la cuenta, la lista de personas no puede ser modificada.
+- Fragmento original: "Por otro lado, la aplicación permitirá el uso cuentas de gasto compartidas con otras personas. Una cuenta de gasto agrupa a personas (representadas en el sistema con un simple nombre) que son las que deben asumir una proporción del importe de gasto introducido en la cuenta... (inicialmente todas las personas de la cuenta tienen este valor a 0)... Las cuentas de gasto compartidas por defecto tienen una distribución equitativa entre las personas que la conforman... Una vez creada una cuenta compartida con una lista de personas, dicha lista no podrá ser modificada."
+
+HU-14: Crear una cuenta de gasto compartida con porcentajes personalizados
+- Como: Usuario de la aplicación.
+- Quiero: Crear una cuenta compartida especificando el porcentaje de gasto que asume cada persona.
+- Para: Repartir los gastos de forma no equitativa según acuerdos previos (ej. 40%, 30%, 30%).
+- Criterios de aceptación:
+  * La suma de los porcentajes de todas las personas debe ser obligatoriamente igual al 100%.
+  * Una vez creada la cuenta, la lista de personas no puede ser modificada.
+- Fragmento original: "No obstante, el sistema debe soportar además una cuenta de gasto compartida que permita definir el porcentaje de gasto asumido por cada persona (evidentemente la suma de los porcentajes debe ser 100%). En el ejemplo anterior podríamos haber indicado que Raquel asumiría el 40% de los gastos, mientras que Luis y María solo el 30% de los gastos cada uno. Una vez creada una cuenta compartida con una lista de personas, dicha lista no podrá ser modificada."
+
+HU-15: Registrar un gasto en una cuenta compartida y calcular saldos
+- Como: Usuario de la aplicación.
+- Quiero: Introducir un gasto en una cuenta compartida asociándolo a la persona que lo ha pagado.
+- Para: Que el sistema actualice automáticamente el saldo pendiente de cada miembro (positivo si le deben dinero, negativo si debe dinero).
+- Fragmento original: "El gasto introducido en una cuenta está siempre asociado a una persona de la cuenta, representando que dicha persona ha pagado ese gasto. El resto de las personas de la cuenta le deberían una parte proporcional del gasto. Eso se refleja con el concepto de saldo de dinero pendiente para cada persona en la cuenta (inicialmente todas las personas de la cuenta tienen este valor a 0)."
+
+--------------------------------------------------------------------------------
+6. IMPORTACIÓN DE DATOS EXTERNOS
+--------------------------------------------------------------------------------
+
+HU-16: Importar gastos desde ficheros externos
+- Como: Usuario de la aplicación.
+- Quiero: Importar gastos a partir de un fichero de texto plano generado por una fuente externa (como una plataforma bancaria).
+- Para: Incorporar múltiples gastos de forma automática sin tener que introducirlos manualmente.
+- Criterios de aceptación:
+  * El sistema debe estar diseñado para soportar diferentes formatos de ficheros externos.
+- Fragmento original: "Por último, la aplicación debe permitir importar datos de gasto de fuentes externas (por ejemplo, un listado de gastos generados desde una plataforma bancaria). Es decir, dado un fichero (de texto plano) con datos de gasto, la aplicación puede leerlo para incorporar los datos de los gastos en la aplicación. Se proporciona en AulaVirtual un fichero de ejemplo de una plataforma bancaria. No obstante, el sistema debe estar preparado para la importación de diferentes formatos."
