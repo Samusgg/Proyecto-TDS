@@ -8,8 +8,6 @@
   <version>0.0.1-SNAPSHOT</version>
 
   <name>proyecto.tds</name>
-  <!-- FIXME change it to the project's website -->
-  <url>http://www.example.com</url>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -40,6 +38,14 @@
       <artifactId>junit-jupiter-params</artifactId>
       <scope>test</scope>
     </dependency>
+    
+    <!-- Configuracion SQLite -->
+    <dependency>
+	 <groupId>org.xerial</groupId>
+	 <artifactId>sqlite-jdbc</artifactId>
+	 <version>3.49.1.0</version>
+	 <scope>runtime</scope>
+	</dependency>
   </dependencies>
 
   <build>
