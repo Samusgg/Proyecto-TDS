@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import es.um.proyecto.tds.modelo.Categoria;
 
@@ -15,6 +16,8 @@ enum CategoriaSQLite implements CategoriaDAO{
 	
 	private static final String SQL_CONSULTA_ALL = "SELECT nombre FROM Categoria";
 
+	private static final String SQL_CONSULTA_FIND_BY = "SELECT * FROM Categoria WHERE nombre = ?";
+	
 	private static final String SQL_DELETE = "DELETE FROM Categoria WHERE nombre = ?";
 	
 	private static final String SQL_UPDATE = "UPDATE Categoria SET nombre = ? WHERE nombre = ?";
@@ -39,11 +42,16 @@ enum CategoriaSQLite implements CategoriaDAO{
 	
 	@Override
 	public void crear(Categoria cat) throws Exception {
-		try(SQLiteConection sqlCon = new SQLiteConection()){
-			Connection c = sqlCon.getConexion();
-			PreparedStatement stm = c.prepareStatement(SQL_INSERT);
-			stm.setString(1, cat.getNombre());
-			stm.execute();
+		
+		Optional<Categoria> categoria = getBy(cat.getNombre());
+		
+		if(categoria.isEmpty()) {
+			try(SQLiteConection sqlCon = new SQLiteConection()){
+				Connection c = sqlCon.getConexion();
+				PreparedStatement stm = c.prepareStatement(SQL_INSERT);
+				stm.setString(1, cat.getNombre());
+				stm.execute();
+			}
 		}
 	}
 	
@@ -66,6 +74,23 @@ enum CategoriaSQLite implements CategoriaDAO{
 			PreparedStatement stm = c.prepareStatement(SQL_DELETE);
 			stm.setString(1, cat);
 			stm.executeUpdate();
+		}
+	}
+
+	@Override
+	public Optional<Categoria> getBy(String nombre) throws Exception {
+		
+		try (SQLiteConection sqlCon = new SQLiteConection()) {
+			Connection c = sqlCon.getConexion();
+			PreparedStatement pstmt = c.prepareStatement(SQL_CONSULTA_FIND_BY);
+			pstmt.setString(1, nombre);
+			ResultSet rs = pstmt.executeQuery();
+	
+			Categoria cat = new Categoria();
+			cat.setNombre(rs.getString(1));
+			Optional<Categoria> categoria = Optional.ofNullable(cat);
+			
+			return categoria;
 		}
 	}
 }
