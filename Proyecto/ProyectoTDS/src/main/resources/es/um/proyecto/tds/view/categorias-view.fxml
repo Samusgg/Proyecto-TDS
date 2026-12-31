@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="es.um.proyecto.tds.controlador.CategoriaViewController"
+      prefHeight="440.0" prefWidth="460.0" spacing="10">
+    <padding>
+        <Insets bottom="12" left="12" right="12" top="12" />
+    </padding>
+    <Label style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Categorías" />
+    <ListView fx:id="listaCategorias" VBox.vgrow="ALWAYS" />
+    <TextField fx:id="txtNombreCategoria" promptText="Nombre de la categoría" />
+    <HBox spacing="8">
+        <Button onAction="#onCrearCategoria" text="Crear" />
+        <Button onAction="#onModificarCategoria" text="Modificar" />
+        <Button onAction="#onBorrarCategoria" text="Borrar" />
+    </HBox>
+    <Label fx:id="lblMensaje" />
+</VBox>

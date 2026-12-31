@@ -45,6 +45,7 @@ enum CategoriaSQLite implements CategoriaDAO{
 		
 		Optional<Categoria> categoria = getBy(cat.getNombre());
 		
+		// se lanza el getBy para ver si ya existe y evitar que salte el fallo en la BD
 		if(categoria.isEmpty()) {
 			try(SQLiteConection sqlCon = new SQLiteConection()){
 				Connection c = sqlCon.getConexion();
@@ -86,11 +87,14 @@ enum CategoriaSQLite implements CategoriaDAO{
 			pstmt.setString(1, nombre);
 			ResultSet rs = pstmt.executeQuery();
 	
-			Categoria cat = new Categoria();
-			cat.setNombre(rs.getString(1));
-			Optional<Categoria> categoria = Optional.ofNullable(cat);
-			
-			return categoria;
+			// hay que pasar a la siguiente linea primero
+			// la 1ra es la buena que contiene la primera categoria
+			if (rs.next()) {
+				Categoria cat = new Categoria();
+				cat.setNombre(rs.getString(1));
+				return Optional.of(cat);
+			}
+			return Optional.empty();
 		}
 	}
 }
