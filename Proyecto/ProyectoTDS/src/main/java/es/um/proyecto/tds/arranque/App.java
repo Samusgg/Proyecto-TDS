@@ -1,20 +1,28 @@
 package es.um.proyecto.tds.arranque;
 
-import java.time.LocalDate;
-import java.util.List;
+import java.io.IOException;
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 
-import es.um.proyecto.tds.modelo.Categoria;
-import es.um.proyecto.tds.modelo.Divisa;
-import es.um.proyecto.tds.modelo.Registro;
-import es.um.proyecto.tds.repositorio.FactoryDAO;
-import es.um.proyecto.tds.repositorio.RegistroDAO;
-import es.um.proyecto.tds.repositorio.CategoriaDAO;
-import es.um.proyecto.tds.repositorio.SQLiteConection;
+public class App extends Application {
 
-public class App {
+    @Override
+    public void start(Stage stage) throws IOException {
+        FXMLLoader loader = new FXMLLoader(
+                App.class.getResource("/es/um/proyecto/tds/view/main-view.fxml"));
+        Scene scene = new Scene(loader.load(), 950, 640);
+        stage.setTitle("Gestor de noticias");
+        stage.setScene(scene);
+        stage.show();
+    }
+
     public static void main(String[] args) {
-       
-    	try {
+        launch(args);
+        
+        /*
+        try {
 			SQLiteConection.crearBaseDatos();
 			
 			FactoryDAO factoryDAO = FactoryDAO.getFactoryDAO();
@@ -55,5 +63,7 @@ public class App {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+        */ 
+       
     }
 }

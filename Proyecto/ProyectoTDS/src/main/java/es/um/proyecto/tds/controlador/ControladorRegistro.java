@@ -1,0 +1,226 @@
+package es.um.proyecto.tds.controlador;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+import es.um.proyecto.tds.modelo.*;
+import es.um.proyecto.tds.repositorio.*;
+
+// Controlador de registros Y CATEGORÍAS concreto. (Singleton)
+ 
+public enum ControladorRegistro implements IControladorRegistro {
+
+	INSTANCE;
+
+	// Los DAO acceden al respositorio de categorias y de registros
+	private final CategoriaDAO categoriaDAO;
+	private final RegistroDAO registroDAO;
+
+	ControladorRegistro() {
+		FactoryDAO factory = FactoryDAO.getFactoryDAO();
+		this.categoriaDAO = factory.getCategoriaDAO();
+		this.registroDAO = factory.getRegistroDAO();
+	}
+
+	// CATEGORÍAS -----------------------------------------------------------
+
+	@Override
+	public List<Categoria> listarCategorias() throws Exception {
+		return categoriaDAO.getAll();
+	}
+
+	@Override
+	public void inicializarCategorias() throws Exception {
+		List<String> nombres = List.of(
+				"alimentación", "transporte", "entretenimiento", Categoria.CATEGORIA_POR_DEFECTO);
+		for (String nombre : nombres) {
+			if (!existeCategoria(nombre)) {
+				Categoria categoria = new Categoria();
+				categoria.setNombre(nombre);
+				categoriaDAO.crear(categoria);
+			}
+		}
+	}
+
+	@Override
+	// la categoria se crea normalizada
+	public void crearCategoria(Categoria categoria) throws Exception {
+		if (categoria == null) {
+			throw new IllegalArgumentException("La categoría no puede ser nula.");
+		}
+		
+		// quitamos los espacios iniciales y finales y lo pasa todo a minusculas
+		String nombreNormalizado = normalizarNombre(categoria.getNombre());
+		
+		if (nombreNormalizado.isEmpty()) {
+			throw new IllegalArgumentException("El nombre de la categoría no puede estar vacío.");
+		}
+		if (existeCategoria(nombreNormalizado)) {
+			throw new IllegalArgumentException("Ya existe una categoría con el nombre '" + nombreNormalizado + "'.");
+		}
+		categoria.setNombre(nombreNormalizado);
+		categoriaDAO.crear(categoria);
+	}
+
+	@Override
+	public void modificarCategoria(Categoria categoria, String nuevoNombre) throws Exception {
+		if (categoria == null) {
+			throw new IllegalArgumentException("La categoría no puede ser nula.");
+		}
+		
+		// ver si está en la BD
+		Categoria existente = buscarCategoria(categoria.getNombre());
+		if (existente == null) {
+			throw new IllegalArgumentException("La categoría '" + categoria.getNombre() + "' no existe en la BD.");
+		}
+		
+		// comprobar que el nuevo nombre es válido y se normaliza
+		String nombreNuevo = normalizarNombre(nuevoNombre);
+		if (nombreNuevo.isEmpty()) {
+			throw new IllegalArgumentException("El nuevo nombre de la categoría no puede estar vacío ni ser nulo.");
+		}
+		
+		// sacamos del stream la que ya existe
+		// luego comprobamos si el nuevo nombre ya existe ya en alguna categoria
+		boolean duplicado = categoriaDAO.getAll().stream()
+				.filter(c -> !c.getNombre().equals(existente.getNombre()))
+				.anyMatch(c -> c.getNombre().equals(nombreNuevo));
+		if (duplicado) {
+			throw new IllegalArgumentException("Ya existe una categoría con el nombre '" + nombreNuevo + "'.");
+		}
+		// para que con ON UPDATE CASCADE se actualicen también los Registros
+		categoriaDAO.actualizar(existente, nombreNuevo);
+	}
+
+	@Override
+	public void borrarCategoria(String nombre) throws Exception {
+		// nombre valido?
+		String nombreBuscado = normalizarNombre(nombre);
+		if (nombreBuscado.isEmpty()) {
+			throw new IllegalArgumentException("Debe indicar el nombre de la categoría a borrar e indicar un nombre válido.");
+		}
+		// existe la categoria con ese nombre en la BD?
+		Categoria existente = buscarCategoria(nombreBuscado);
+		if (existente == null) {
+			throw new IllegalArgumentException("La categoría '" + nombreBuscado + "' no existe en la BD.");
+		}
+		
+		// SOLO se borra si no hay ningún gasto con esa categoria
+		String nombreReal = existente.getNombre();
+		boolean tieneGastos = registroDAO.getAll().stream()
+				.anyMatch(r -> r.getCategoria() != null && r.getCategoria().getNombre() != null
+						&& r.getCategoria().getNombre().equalsIgnoreCase(nombreReal));
+		if (tieneGastos) {
+			throw new IllegalArgumentException("No se puede borrar la categoría '" + nombreReal + "' porque tiene gastos asociados.");
+		}
+		categoriaDAO.borrar(nombreReal);
+	}
+
+	// REGISTROS -----------------------------------------------------------
+
+	@Override
+	public List<Registro> listarRegistros() throws Exception {
+		return registroDAO.getAll();
+	}
+
+	@Override
+	public Registro obtenerRegistro(int id) throws Exception {
+		// geyById devuelve un optional, con ElseThrow devolvemos un registro Optional.get() o lanzamos excepcion
+		return registroDAO.getById(id)
+				.orElseThrow(() -> new IllegalArgumentException("No existe el registro con id " + id + "."));
+	}
+
+	@Override
+	public void crearRegistro(Registro registro) throws Exception {
+		if (registro == null) {
+			throw new IllegalArgumentException("El registro no puede ser nulo.");
+		}
+		if (registro.getId() != 0) {
+			throw new IllegalArgumentException("Un registro nuevo no puede tener id asignado.");
+		}
+		validarRegistro(registro);
+		registroDAO.crear(registro);
+	}
+
+	@Override
+	public void modificarRegistro(Registro registro) throws Exception {
+		if (registro == null) {
+			throw new IllegalArgumentException("El registro no puede ser nulo.");
+		}
+		if (registro.getId() <= 0) {
+			throw new IllegalArgumentException("El registro debe tener un id válido para poder modificarse.");
+		}
+		obtenerRegistro(registro.getId());
+		validarRegistro(registro);
+		registroDAO.actualizar(registro);
+	}
+
+	@Override
+	public void borrarRegistro(int id) throws Exception {
+		// lanza excepcion si el registro buscado no existe
+		obtenerRegistro(id);
+		// lanza exception si no se puede borrar el registro en la base de datos
+		registroDAO.borrar(id);
+	}
+
+
+	// Validaciones y utilidades para el controlador -----------------------------------------------
+	
+	// Quitamos espacios al principio y al final y todo a minusculas
+	private String normalizarNombre(String nombre) {
+		if (nombre == null) {
+	        return "";
+	    }		
+		return nombre.trim().toLowerCase();
+	}
+
+	private Categoria buscarCategoria(String nombre) throws Exception {
+		String nombreBuscado = normalizarNombre(nombre);
+		if (nombreBuscado.isEmpty()) {
+			return null;
+		}
+		return categoriaDAO.getAll().stream()
+				.filter(c -> c.getNombre() != null && normalizarNombre(c.getNombre()).equals(nombreBuscado))
+				.findFirst()
+				.orElse(null);
+	}
+	
+	private boolean existeCategoria(String nombre) throws Exception {
+		return buscarCategoria(nombre) != null;
+	}
+
+	// Antes de llamar al dao se comprueba si se cumple con los valores logicos del modelo
+	private void validarRegistro(Registro registro) throws Exception {
+		List<String> errores = new ArrayList<>();
+
+		// fecha valida
+		if (registro.getFecha() == null) {
+			errores.add("Falta la fecha.");
+		}
+		
+		// cantidad positiva
+		if (registro.getCantidad() == null || registro.getCantidad().compareTo(BigDecimal.ZERO) <= 0) {
+			errores.add("El importe debe ser un mayor que 0.");
+		}
+		
+		// categoria valida y existente
+		String nombreCategoria = registro.getCategoria() != null ? registro.getCategoria().getNombre() : null;
+		if (nombreCategoria == null || nombreCategoria.isBlank()) {
+			errores.add("La categoría es obligatoria.");
+		} else {
+			Categoria existente = buscarCategoria(nombreCategoria);
+			if (existente == null) {
+				errores.add("La categoría '" + nombreCategoria + "' no existe en la BD.");
+			} else {
+				registro.setCategoria(existente);
+			}
+		}
+
+		// si hay algun error, debemos lanzar la expcepcion
+		if (!errores.isEmpty()) {
+			throw new IllegalArgumentException(
+					"No se puede guardar el registro:\n - " + String.join("\n - ", errores));
+		}
+	}
+}

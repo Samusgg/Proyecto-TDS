@@ -36,7 +36,7 @@ class BaseDatosUtils {
 	        CREATE TABLE IF NOT EXISTS Registro (
 	            id               INTEGER PRIMARY KEY AUTOINCREMENT,
 	            concepto         TEXT    NOT NULL,
-	            cantidad         INTEGER NOT NULL,
+	            cantidad         NUMERIC NOT NULL,
 	            fecha            TEXT    NOT NULL CHECK (fecha IS date(fecha)),  -- AAAA-MM-DD
 	            metodoPago       TEXT    NOT NULL,
 	            divisa           TEXT    NOT NULL CHECK (divisa IN ('EUR')),

@@ -1,7 +1,9 @@
 package es.um.proyecto.tds.modelo;
 
 public class Categoria {
-	
+
+	public static final String CATEGORIA_POR_DEFECTO = "otros";
+
 	private String nombre;
 	
 	public String getNombre() {

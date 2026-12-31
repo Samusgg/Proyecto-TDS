@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import es.um.proyecto.tds.modelo.Categoria;
 import es.um.proyecto.tds.modelo.Divisa;
 import es.um.proyecto.tds.modelo.Registro;
 
@@ -55,11 +56,13 @@ enum RegistroSQLite implements RegistroDAO {
 				Registro registro = new Registro();
 				registro.setId(resultado.getInt(1));
 				registro.setConcepto(resultado.getString(2));
-				registro.setCantidad(resultado.getInt(3));
+				registro.setCantidad(resultado.getBigDecimal(3));
 				registro.setFecha(LocalDate.parse(resultado.getString(4)));
 				registro.setMetodoPago(resultado.getString(5));
 				registro.setDivisa(Divisa.valueOf(resultado.getString(6)));
-				registro.setCategoria(resultado.getString(7));
+				Categoria categoria = new Categoria();
+				categoria.setNombre(resultado.getString(7));
+				registro.setCategoria(categoria);
 				registro.setCuentaCompartida(resultado.getString(8));
 				registro.setParticipante(resultado.getString(9));
 				
@@ -75,11 +78,11 @@ enum RegistroSQLite implements RegistroDAO {
 			Connection c = sqlCon.getConexion();
 			PreparedStatement stm = c.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS);
 			stm.setString(1, r.getConcepto());
-			stm.setInt(2, r.getCantidad());
+			stm.setBigDecimal(2, r.getCantidad());
 			stm.setString(3, r.getFecha().toString());
 			stm.setString(4, r.getMetodoPago());
 			stm.setString(5, r.getDivisa().name());
-			stm.setString(6, r.getCategoria());
+			stm.setString(6, r.getCategoria().getNombre());
 			stm.setString(7, r.getCuentaCompartida());
 			stm.setString(8, r.getParticipante());
 			
@@ -106,11 +109,13 @@ enum RegistroSQLite implements RegistroDAO {
 				Registro registro = new Registro();
 				registro.setId(resultado.getInt(1));
 				registro.setConcepto(resultado.getString(2));
-				registro.setCantidad(resultado.getInt(3));
+				registro.setCantidad(resultado.getBigDecimal(3));
 				registro.setFecha(LocalDate.parse(resultado.getString(4)));
 				registro.setMetodoPago(resultado.getString(5));
 				registro.setDivisa(Divisa.valueOf(resultado.getString(6)));
-				registro.setCategoria(resultado.getString(7));
+				Categoria categoria = new Categoria();
+				categoria.setNombre(resultado.getString(7));
+				registro.setCategoria(categoria);
 				registro.setCuentaCompartida(resultado.getString(8));
 				registro.setParticipante(resultado.getString(9));
 				
@@ -126,11 +131,11 @@ enum RegistroSQLite implements RegistroDAO {
 			Connection c = sqlCon.getConexion();
 			PreparedStatement stm = c.prepareStatement(SQL_UPDATE);
 			stm.setString(1, r.getConcepto());
-			stm.setInt(2, r.getCantidad());
+			stm.setBigDecimal(2, r.getCantidad());
 			stm.setString(3, r.getFecha().toString());
 			stm.setString(4, r.getMetodoPago());
 			stm.setString(5, r.getDivisa().name());
-			stm.setString(6, r.getCategoria());
+			stm.setString(6, r.getCategoria().getNombre());
 			stm.setString(7, r.getCuentaCompartida());
 			stm.setString(8, r.getParticipante());
 			stm.setInt(9, r.getId());
@@ -149,4 +154,3 @@ enum RegistroSQLite implements RegistroDAO {
 		}
 	}
 }
-

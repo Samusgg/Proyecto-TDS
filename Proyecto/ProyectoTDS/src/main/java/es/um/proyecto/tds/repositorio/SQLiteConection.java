@@ -8,6 +8,10 @@ public class SQLiteConection implements AutoCloseable {
 
 	SQLiteConection() throws SQLException {
 		conexion = DriverManager.getConnection(BaseDatosUtils.URL);
+		// Para que se cumplan las claves foráneas
+		try (Statement st = conexion.createStatement()) {
+			st.execute("PRAGMA foreign_keys = ON");
+		}
 	}
 	
 	Connection getConexion() {
