@@ -154,4 +154,3 @@ enum RegistroSQLite implements RegistroDAO {
 		}
 	}
 }
-
