@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 import es.um.proyecto.tds.modelo.Participante;
+import es.um.proyecto.tds.repositorio.dao.ParticipanteDAO;
 
 enum ParticipanteSQLite implements ParticipanteDAO{
 	INSTANCE;

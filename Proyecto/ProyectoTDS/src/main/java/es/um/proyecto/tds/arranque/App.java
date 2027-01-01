@@ -13,7 +13,7 @@ public class App extends Application {
         FXMLLoader loader = new FXMLLoader(
                 App.class.getResource("/es/um/proyecto/tds/view/main-view.fxml"));
         Scene scene = new Scene(loader.load(), 950, 640);
-        stage.setTitle("Gestor de noticias");
+        stage.setTitle("Gestor de cuentas");
         stage.setScene(scene);
         stage.show();
     }

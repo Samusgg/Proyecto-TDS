@@ -6,6 +6,9 @@ import java.util.List;
 
 import es.um.proyecto.tds.modelo.*;
 import es.um.proyecto.tds.repositorio.*;
+import es.um.proyecto.tds.repositorio.dao.CategoriaDAO;
+import es.um.proyecto.tds.repositorio.dao.FactoryDAO;
+import es.um.proyecto.tds.repositorio.dao.RegistroDAO;
 
 // Controlador de registros Y CATEGORÍAS concreto. (Singleton)
  

@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -18,13 +19,13 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 /**
  * Controlador JavaFX de la ventana principal
  */
 public class MainViewController {
-
     // ---- Vista (inyectada desde main-view.fxml) ----
     @FXML private ComboBox<Categoria> cmbFiltroCategoria;
     @FXML private ComboBox<String> cmbOrden;
@@ -40,10 +41,19 @@ public class MainViewController {
     @FXML private Label lblMensaje;
     @FXML private Button btnNoLeidas;
     @FXML private Button btnAbrirVentana;
+    @FXML private Button btnAddAlerta;
 
     // ---- Modelo ----
     private final ControladorRegistro controlador = ControladorRegistro.INSTANCE;
     private boolean filtroNoLeidasActivo = false;
+    private final String PATH_VIEW_ALERTA = "/es/um/proyecto/tds/view/alerta-view.fxml";
+    private final String PATH_VIEW_LECTURA = "/es/um/proyecto/tds/view/lectura-view.fxml";
+    private final double WIDTH = 0.33;
+    private final double HEIGHT = 0.2;
+    private final int MIN_WIDTH_WINDOW = 500;
+    private final int MIN_HEIGHT_WINDOW = 320;
+    private final int MAX_WIDTH_WINDOW = 980;
+    private final int MAX_HEIGHT_WINDOW = 400;
     
     @FXML
     private void initialize() {
@@ -70,10 +80,33 @@ public class MainViewController {
     }
 
     @FXML
-    private void onQuitarFiltro() {
-        cmbFiltroCategoria.setValue(null);
-        filtroNoLeidasActivo = false;
-        refrescarLista();
+    private void onAddAlerta() {
+    	FXMLLoader loader = new FXMLLoader(
+                App.class.getResource(PATH_VIEW_ALERTA));
+    	
+    	Scene scene;
+		try {
+			
+			//La ventana se creará respecto a un 33% de la resolución de la pantalla para el ancho
+			//y un 20% de la resolución de la pantalla para el alto
+			Screen screen = Screen.getPrimary();
+			Rectangle2D bounds = screen.getVisualBounds();
+
+			double width = bounds.getWidth() * WIDTH;
+			double height = bounds.getHeight() * HEIGHT;
+			
+			scene = new Scene(loader.load(), width, height);
+			Stage stage = new Stage();
+	        stage.setTitle("Creación de una nueva alerta");
+	        stage.setScene(scene);
+	        stage.setMinWidth(MIN_WIDTH_WINDOW);
+	        stage.setMaxWidth(MAX_WIDTH_WINDOW);
+	        stage.setMinHeight(MIN_HEIGHT_WINDOW);
+	        stage.setMaxHeight(MAX_HEIGHT_WINDOW);
+	        stage.show();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
     }
 
     @FXML
@@ -126,7 +159,7 @@ public class MainViewController {
     private void onAbrirVentana(){
     	
     	FXMLLoader loader = new FXMLLoader(
-                App.class.getResource("/es/um/proyecto/tds/view/lectura-view.fxml"));
+                App.class.getResource(PATH_VIEW_LECTURA));
     	
     	Scene scene;
 		try {

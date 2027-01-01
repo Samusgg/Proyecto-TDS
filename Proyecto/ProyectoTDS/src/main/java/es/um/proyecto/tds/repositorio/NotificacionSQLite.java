@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 import es.um.proyecto.tds.modelo.Notificacion;
+import es.um.proyecto.tds.repositorio.dao.NotificacionDAO;
  
 enum NotificacionSQLite implements NotificacionDAO{
 	INSTANCE;

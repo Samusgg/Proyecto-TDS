@@ -1,4 +1,4 @@
-package es.um.proyecto.tds.repositorio;
+package es.um.proyecto.tds.repositorio.dao;
 
 import java.util.List;
 import java.util.Optional;

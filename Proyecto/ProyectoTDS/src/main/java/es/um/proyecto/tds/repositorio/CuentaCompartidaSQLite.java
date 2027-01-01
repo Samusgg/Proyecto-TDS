@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import es.um.proyecto.tds.modelo.CuentaCompartida;
+import es.um.proyecto.tds.repositorio.dao.CuentaCompartidaDAO;
 
 enum CuentaCompartidaSQLite implements CuentaCompartidaDAO{
 	INSTANCE;

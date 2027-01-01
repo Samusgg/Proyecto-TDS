@@ -4,7 +4,7 @@ public class Alerta {
 	
 	private int id;
 	private int limite;
-	private String categoria;
+	private Categoria categoria;
 	private Periodicidad periodicidad;
 	
 	public int getId() {
@@ -21,10 +21,12 @@ public class Alerta {
 	public void setLimite(int limite) {
 		this.limite = limite;
 	}
-	public String getCategoria() {
+	
+	public Categoria getCategoria() {
 		return categoria;
 	}
-	public void setCategoria(String categoria) {
+	
+	public void setCategoria(Categoria categoria) {
 		this.categoria = categoria;
 	}
 	public Periodicidad getPeriodicidad() {

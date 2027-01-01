@@ -1,4 +1,6 @@
-package es.um.proyecto.tds.repositorio;
+package es.um.proyecto.tds.repositorio.dao;
+
+import es.um.proyecto.tds.repositorio.FactorySQLite;
 
 public abstract class FactoryDAO {
 	

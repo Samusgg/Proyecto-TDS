@@ -11,6 +11,7 @@ import java.util.Optional;
 import es.um.proyecto.tds.modelo.Categoria;
 import es.um.proyecto.tds.modelo.Divisa;
 import es.um.proyecto.tds.modelo.Registro;
+import es.um.proyecto.tds.repositorio.dao.RegistroDAO;
 
 enum RegistroSQLite implements RegistroDAO {
 	INSTANCE;

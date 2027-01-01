@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 import es.um.proyecto.tds.modelo.Categoria;
+import es.um.proyecto.tds.repositorio.dao.CategoriaDAO;
 
 enum CategoriaSQLite implements CategoriaDAO{
 	INSTANCE;
