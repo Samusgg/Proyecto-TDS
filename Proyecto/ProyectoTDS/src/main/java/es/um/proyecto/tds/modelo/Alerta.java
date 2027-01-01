@@ -3,9 +3,15 @@ package es.um.proyecto.tds.modelo;
 public class Alerta {
 	
 	private int id;
-	private int limite;
+	private double limite;
 	private Categoria categoria;
 	private Periodicidad periodicidad;
+	
+	public Alerta(double limite, Categoria categoria, Periodicidad periodicidad) {
+		this.limite = limite;
+		this.categoria = categoria;
+		this.periodicidad = periodicidad;
+	}
 	
 	public int getId() {
 		return id;
@@ -15,10 +21,10 @@ public class Alerta {
 		this.id = id;
 	}
 	
-	public int getLimite() {
+	public double getLimite() {
 		return limite;
 	}
-	public void setLimite(int limite) {
+	public void setLimite(double limite) {
 		this.limite = limite;
 	}
 	

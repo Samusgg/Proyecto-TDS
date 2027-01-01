@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import es.um.proyecto.tds.modelo.Alerta;
 import es.um.proyecto.tds.modelo.Categoria;
+import es.um.proyecto.tds.modelo.Periodicidad;
 import es.um.proyecto.tds.modelo.Registro;
 
 //Controlador de registros Y CATEGORÍAS
@@ -40,4 +42,13 @@ public interface IControladorRegistro {
 			String metodoPago) throws Exception;
 
 	void borrarRegistro(int id) throws Exception;
+	
+	// métodos para controlar las Alertas
+	List<Alerta> listarAlertas() throws Exception;
+
+	void crearAlertas(double limite, Categoria categoria, Periodicidad periodicidad) throws Exception;
+
+	void modificarAlertas(int id, double limite, Categoria categoria, Periodicidad periodicidad) throws Exception;
+
+	void borrarAlertas(int id) throws Exception;
 }

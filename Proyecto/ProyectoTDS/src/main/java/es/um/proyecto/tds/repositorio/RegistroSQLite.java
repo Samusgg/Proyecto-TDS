@@ -61,8 +61,7 @@ enum RegistroSQLite implements RegistroDAO {
 				registro.setFecha(LocalDate.parse(resultado.getString(4)));
 				registro.setMetodoPago(resultado.getString(5));
 				registro.setDivisa(Divisa.valueOf(resultado.getString(6)));
-				Categoria categoria = new Categoria();
-				categoria.setNombre(resultado.getString(7));
+				Categoria categoria = new Categoria(resultado.getString(7));
 				registro.setCategoria(categoria);
 				registro.setCuentaCompartida(resultado.getString(8));
 				registro.setParticipante(resultado.getString(9));
@@ -114,8 +113,7 @@ enum RegistroSQLite implements RegistroDAO {
 				registro.setFecha(LocalDate.parse(resultado.getString(4)));
 				registro.setMetodoPago(resultado.getString(5));
 				registro.setDivisa(Divisa.valueOf(resultado.getString(6)));
-				Categoria categoria = new Categoria();
-				categoria.setNombre(resultado.getString(7));
+				Categoria categoria = new Categoria(resultado.getString(7));
 				registro.setCategoria(categoria);
 				registro.setCuentaCompartida(resultado.getString(8));
 				registro.setParticipante(resultado.getString(9));

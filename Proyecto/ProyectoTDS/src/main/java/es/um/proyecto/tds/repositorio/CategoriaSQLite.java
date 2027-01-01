@@ -33,8 +33,7 @@ enum CategoriaSQLite implements CategoriaDAO{
 		
 			List<Categoria> listaCategorias = new ArrayList<>();
 			while(resultado.next()) {
-				Categoria cat = new Categoria();
-				cat.setNombre(resultado.getString(1));
+				Categoria cat = new Categoria(resultado.getString(1));
 				listaCategorias.add(cat);
 			}
 			return listaCategorias;
@@ -91,8 +90,7 @@ enum CategoriaSQLite implements CategoriaDAO{
 			// hay que pasar a la siguiente linea primero
 			// la 1ra es la buena que contiene la primera categoria
 			if (rs.next()) {
-				Categoria cat = new Categoria();
-				cat.setNombre(rs.getString(1));
+				Categoria cat = new Categoria(rs.getString(1));
 				return Optional.of(cat);
 			}
 			return Optional.empty();

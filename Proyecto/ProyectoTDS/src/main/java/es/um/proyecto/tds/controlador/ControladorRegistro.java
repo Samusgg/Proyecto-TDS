@@ -8,6 +8,7 @@ import java.util.Optional;
 
 import es.um.proyecto.tds.modelo.*;
 import es.um.proyecto.tds.repositorio.*;
+import es.um.proyecto.tds.repositorio.dao.AlertaDAO;
 import es.um.proyecto.tds.repositorio.dao.CategoriaDAO;
 import es.um.proyecto.tds.repositorio.dao.FactoryDAO;
 import es.um.proyecto.tds.repositorio.dao.RegistroDAO;
@@ -21,11 +22,13 @@ public enum ControladorRegistro implements IControladorRegistro {
 	// Los DAO acceden al respositorio de categorias y de registros
 	private final CategoriaDAO categoriaDAO;
 	private final RegistroDAO registroDAO;
-
+	private final AlertaDAO alertaDAO;
+	
 	ControladorRegistro() {
 		FactoryDAO factory = FactoryDAO.getFactoryDAO();
 		this.categoriaDAO = factory.getCategoriaDAO();
 		this.registroDAO = factory.getRegistroDAO();
+		this.alertaDAO = factory.getAlertaDAO();
 	}
 
 	// CATEGORÍAS -----------------------------------------------------------
@@ -49,8 +52,7 @@ public enum ControladorRegistro implements IControladorRegistro {
 				Categoria.CATEGORIA_POR_DEFECTO);
 		for (String nombre : nombres) {
 			if (!existeCategoria(nombre)) {
-				Categoria categoria = new Categoria();
-				categoria.setNombre(nombre);
+				Categoria categoria = new Categoria(nombre);
 				try {
 					categoriaDAO.crear(categoria);
 				} catch (Exception e) {
@@ -93,8 +95,7 @@ public enum ControladorRegistro implements IControladorRegistro {
 
 	@Override
 	public void crearCategoria(String nombre) throws Exception {
-		Categoria categoria = new Categoria();
-		categoria.setNombre(nombre);
+		Categoria categoria = new Categoria(nombre);
 		crearCategoria(categoria);
 	}
 
@@ -329,5 +330,45 @@ public enum ControladorRegistro implements IControladorRegistro {
 		if (!errores.isEmpty()) {
 			throw new IllegalArgumentException("No se puede guardar el registro:\n - " + String.join("\n - ", errores));
 		}
+	}
+
+	@Override
+	public List<Alerta> listarAlertas() throws Exception {
+		try {
+			return alertaDAO.getAll();
+		} catch (Exception e) {
+			System.err
+					.println("[ControladorRegistro] No se pudieron cargar las alertas de la base de datos. Detalle: "
+							+ e.getMessage());
+			e.printStackTrace();
+			throw new Exception("No se pudieron cargar las alertas de la base de datos.", e);
+		}
+	}
+
+	@Override
+	public void crearAlertas(double limite, Categoria categoria, Periodicidad periodicidad) throws Exception {
+		Alerta alerta = new Alerta(limite, categoria, periodicidad);
+		
+		try {
+			alertaDAO.crear(alerta);
+		} catch (Exception e) {
+			System.err.println("[ControladorRegistro] No se pudo guardar la alerta en la base de datos. Detalle: "
+					+ e.getMessage());
+			e.printStackTrace();
+			throw new Exception("No se pudo guardar la alerta en la base de datos.", e);
+		}
+	}
+
+	@Override
+	public void modificarAlertas(int id, double limite, Categoria categoria, Periodicidad periodicidad)
+			throws Exception {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void borrarAlertas(int id) throws Exception {
+		// TODO Auto-generated method stub
+		
 	}
 }

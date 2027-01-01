@@ -55,7 +55,7 @@ class BaseDatosUtils {
 	        """
 	        CREATE TABLE IF NOT EXISTS Alerta (
 	            id           INTEGER PRIMARY KEY AUTOINCREMENT,
-	            limite       NUMERIC NOT NULL CHECK (limite > 0),
+	            limite       REAL NOT NULL CHECK (limite > 0),
 	            periodicidad TEXT    NOT NULL CHECK (periodicidad IN ('SEMANAL', 'MENSUAL')),  -- D1
 	            categoria    TEXT,   -- (0,1)
 	            FOREIGN KEY (categoria) REFERENCES Categoria (nombre)

@@ -44,19 +44,15 @@ enum AlertaSQLite implements AlertaDAO{
 	private static final String SQL_UPDATE = "UPDATE Alerta SET limite = ?, periodicidad = ?, categoria = ? WHERE id = ?";
 	
 	private Alerta reconstruir(ResultSet resultado) throws Exception {
-	    Alerta alerta = new Alerta();
-
-	    alerta.setId(resultado.getInt(1));
-	    alerta.setLimite(resultado.getInt(2));
-	    alerta.setPeriodicidad(Periodicidad.getPeriodicidad(resultado.getString(3)));
-
-	    String nombreCategoria = resultado.getString(4);
-
-	    if (nombreCategoria != null) {
-	        Categoria categoria = new Categoria();
-	        categoria.setNombre(nombreCategoria);
-	        alerta.setCategoria(categoria);
-	    }
+	    
+		int id = resultado.getInt(1);
+		double limite = resultado.getDouble(2);
+		Periodicidad periodicidad = Periodicidad.getPeriodicidad(resultado.getString(3));
+		String nombreCategoria = resultado.getString(4);
+		Categoria categoria = nombreCategoria != null ? new Categoria(nombreCategoria) : null;
+		
+		Alerta alerta = new Alerta(limite, categoria, periodicidad);
+		alerta.setId(id);
 
 	    return alerta;
 	}
@@ -101,7 +97,7 @@ enum AlertaSQLite implements AlertaDAO{
 		try(SQLiteConection sqlCon = new SQLiteConection()){
 			Connection c = sqlCon.getConexion();
 			PreparedStatement stm = c.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS);
-			stm.setInt(1, alerta.getLimite());
+			stm.setDouble(1, alerta.getLimite());
 			stm.setString(2, alerta.getPeriodicidad().getClass().getSimpleName().toUpperCase());
 			
 			String catName = alerta.getCategoria() != null ? alerta.getCategoria().getNombre() : null;
@@ -121,7 +117,7 @@ enum AlertaSQLite implements AlertaDAO{
 		try(SQLiteConection sqlCon = new SQLiteConection()){
 			Connection c = sqlCon.getConexion();
 			PreparedStatement stm = c.prepareStatement(SQL_UPDATE);
-			stm.setInt(1, alerta.getLimite());
+			stm.setDouble(1, alerta.getLimite());
 			stm.setString(2, alerta.getPeriodicidad().getClass().getSimpleName().toUpperCase());
 			String catName = alerta.getCategoria() != null ? alerta.getCategoria().getNombre() : null;
 			stm.setString(3, catName);
