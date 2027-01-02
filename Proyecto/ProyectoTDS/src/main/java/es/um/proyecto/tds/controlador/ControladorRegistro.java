@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import es.um.proyecto.tds.modelo.*;
 import es.um.proyecto.tds.repositorio.*;
@@ -26,6 +28,8 @@ public enum ControladorRegistro implements IControladorRegistro {
 	private final RegistroDAO registroDAO;
 	private final AlertaDAO alertaDAO;
 	private final NotificacionDAO notificacionDAO;
+	private Map<Categoria, BigDecimal> sumasPorCategoria;
+	private BigDecimal sumaGlobal = BigDecimal.ZERO;
 	
 	ControladorRegistro() {
 		FactoryDAO factory = FactoryDAO.getFactoryDAO();
@@ -33,6 +37,26 @@ public enum ControladorRegistro implements IControladorRegistro {
 		this.registroDAO = factory.getRegistroDAO();
 		this.alertaDAO = factory.getAlertaDAO();
 		this.notificacionDAO = factory.getNotificacionDAO();
+		actualizarGastos();
+	}
+	
+	private void actualizarGastos() {
+		try {
+			this.sumasPorCategoria = registroDAO.getAll().stream().collect(Collectors.groupingBy(
+			Registro::getCategoria, 
+			Collectors.reducing(
+				BigDecimal.ZERO, 
+				Registro::getCantidad, 
+				BigDecimal::add))
+			);
+			
+			this.sumaGlobal = categoriaDAO.getAll().stream()
+				    .map(cat -> sumasPorCategoria.getOrDefault(cat, BigDecimal.ZERO))
+				    .reduce(BigDecimal.ZERO, BigDecimal::add);
+		
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 	}
 
 	// CATEGORÍAS -----------------------------------------------------------
@@ -52,7 +76,7 @@ public enum ControladorRegistro implements IControladorRegistro {
 
 	@Override
 	public void inicializarCategorias() throws Exception {
-		List<String> nombres = List.of("alimentación", "transporte", "entretenimiento",
+		List<String> nombres = List.of("Alimentación", "Transporte", "Entretenimiento",
 				Categoria.CATEGORIA_POR_DEFECTO);
 		for (String nombre : nombres) {
 			if (!existeCategoria(nombre)) {
@@ -212,34 +236,42 @@ public enum ControladorRegistro implements IControladorRegistro {
 		
 		try {
 			registroDAO.crear(registro);
+			actualizarGastos();
 			
-			List<Registro> registros = registroDAO.getByCategory(registro.getCategoria());
-			BigDecimal suma = registros.stream()
-				    .map(Registro::getCantidad)
-				    .reduce(BigDecimal.ZERO, BigDecimal::add);
+			List<Alerta> alertas = alertaDAO.getAll();
 			
-			System.out.println("Suma de gastos: "+suma);
-			double limite = 0;
+			alertas.stream()
+		    .filter(a -> a.getCategoria() == null ||
+		                 a.getCategoria().equals(registro.getCategoria()))
+		    .filter(a -> {
+		        BigDecimal suma = a.getCategoria() == null
+		                ? sumaGlobal
+		                : sumasPorCategoria.getOrDefault(
+		                        a.getCategoria(), BigDecimal.ZERO);
+
+		        return suma.compareTo(
+		                BigDecimal.valueOf(a.getLimite())) > 0;
+		    })
+		    .forEach(a -> {
+		        // Generar notificación
+				try {
+					Notificacion notificacion = new Notificacion(a.getId(), LocalDate.now(), false);
+					notificacionDAO.crear(notificacion);
+					double limite = a.getLimite();
+					
+					Alert warning = new Alert(Alert.AlertType.WARNING);
+					warning.setTitle("Notificación");
+					warning.setHeaderText(null);
+					String suma = a.getCategoria() == null ? 
+							sumaGlobal.toString() : 
+							sumasPorCategoria.getOrDefault(a.getCategoria(), BigDecimal.ZERO).toString();
+					warning.setContentText("Se ha excedido el límite de gasto "+limite+" con una cantidad de "+suma);
+					warning.showAndWait();
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+		    });
 			
-			Optional<Alerta> alerta = alertaDAO.getByCategory(registro.getCategoria())
-												.stream()
-												.filter(a -> a.getLimite() < suma.doubleValue())
-												.findFirst();
-			
-			if(alerta.isPresent()) {
-				Alerta alertaSuperada = alerta.get();
-				
-				//Generar notificación
-				Notificacion notificacion = new Notificacion(alertaSuperada.getId(), LocalDate.now(), false);
-				notificacionDAO.crear(notificacion);
-				limite = alertaSuperada.getLimite();
-				
-				Alert warning = new Alert(Alert.AlertType.WARNING);
-				warning.setTitle("Notificación");
-				warning.setHeaderText(null);
-				warning.setContentText("Se ha excedido el límite de gasto "+limite+" con una cantidad de "+suma+" en la categoría "+registro.getCategoria());
-				warning.showAndWait();
-			}
 		} catch (Exception e) {
 			System.err.println("[ControladorRegistro] No se pudo guardar el gasto en la base de datos. Detalle: "
 					+ e.getMessage());

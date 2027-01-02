@@ -69,15 +69,19 @@ public class MainViewController {
     private final ObservableList<Registro> registros = FXCollections.observableArrayList();
     private final DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private Registro registroEditando;
-    private boolean filtroNoLeidasActivo = false;
+    
+    //Rutas de las vistas
     private final String PATH_VIEW_ALERTA = "/es/um/proyecto/tds/view/alerta-view.fxml";
     private final String PATH_VIEW_LECTURA = "/es/um/proyecto/tds/view/lectura-view.fxml";
-    private final double WIDTH = 0.33;
-    private final double HEIGHT = 0.2;
-    private final int MIN_WIDTH_WINDOW = 500;
-    private final int MIN_HEIGHT_WINDOW = 320;
-    private final int MAX_WIDTH_WINDOW = 980;
-    private final int MAX_HEIGHT_WINDOW = 400;
+    private final String PATH_VIEW_CATEGORIA = "/es/um/proyecto/tds/view/categorias-view.fxml";
+    
+    //Dimensiones de la ventana alerta
+    private final double WIDTH_ALERTA = 0.22;
+    private final double HEIGHT_ALERTA = 0.15;
+    private final int MIN_WIDTH_ALERTA_WINDOW = 535;
+    private final int MIN_HEIGHT_ALERTA_WINDOW = 260;
+    private final int MAX_WIDTH_ALERTA_WINDOW = 980;
+    private final int MAX_HEIGHT_ALERTA_WINDOW = 400;
 
     @FXML
     private void initialize() {
@@ -105,23 +109,20 @@ public class MainViewController {
     	
     	Scene scene;
 		try {
-			
-			//La ventana se creará respecto a un 33% de la resolución de la pantalla para el ancho
-			//y un 20% de la resolución de la pantalla para el alto
 			Screen screen = Screen.getPrimary();
 			Rectangle2D bounds = screen.getVisualBounds();
 
-			double width = bounds.getWidth() * WIDTH;
-			double height = bounds.getHeight() * HEIGHT;
+			double width = bounds.getWidth() * WIDTH_ALERTA;
+			double height = bounds.getHeight() * HEIGHT_ALERTA;
 			
 			scene = new Scene(loader.load(), width, height);
 			Stage stage = new Stage();
 	        stage.setTitle("Creación de una nueva alerta");
 	        stage.setScene(scene);
-	        stage.setMinWidth(MIN_WIDTH_WINDOW);
-	        stage.setMaxWidth(MAX_WIDTH_WINDOW);
-	        stage.setMinHeight(MIN_HEIGHT_WINDOW);
-	        stage.setMaxHeight(MAX_HEIGHT_WINDOW);
+	        stage.setMinWidth(MIN_WIDTH_ALERTA_WINDOW);
+	        stage.setMaxWidth(MAX_WIDTH_ALERTA_WINDOW);
+	        stage.setMinHeight(MIN_HEIGHT_ALERTA_WINDOW);
+	        stage.setMaxHeight(MAX_HEIGHT_ALERTA_WINDOW);
 	        stage.show();
 		} catch (IOException e) {
 			e.printStackTrace();
@@ -194,7 +195,7 @@ public class MainViewController {
     private void onAbrirCategorias() {
         try {
             FXMLLoader loader = new FXMLLoader(
-                    App.class.getResource("/es/um/proyecto/tds/view/categorias-view.fxml"));
+                    App.class.getResource(PATH_VIEW_CATEGORIA));
             Parent root = loader.load();
             Stage stage = new Stage();
             stage.initModality(Modality.APPLICATION_MODAL);

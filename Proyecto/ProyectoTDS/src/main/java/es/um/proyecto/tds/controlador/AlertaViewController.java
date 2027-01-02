@@ -87,11 +87,12 @@ public class AlertaViewController {
     	if(txtLimiteGasto.getText().isBlank()) mostrarError("Se debe introducir un límite de gasto");
     	else {
     		double limite = Double.valueOf(txtLimiteGasto.getText());
-    		Categoria categoria = cmbCategoria.getSelectionModel().getSelectedItem();
+    		Categoria elegida = cmbCategoria.getSelectionModel().getSelectedItem();
+    		Categoria categoria = elegida.getNombre().equals("Ninguna") ? null : elegida;
     		String strPeriodicidad = rbSemanal.isSelected() ? "SEMANAL" : "MENSUAL";
     		Periodicidad periodicidad = Periodicidad.MAPA_TIPOS.get(strPeriodicidad);
     		
-    		controlador.crearAlertas(limite,categoria, periodicidad);
+    		controlador.crearAlertas(limite, categoria, periodicidad);
     		limpiarCasillas();
     	}
     }
