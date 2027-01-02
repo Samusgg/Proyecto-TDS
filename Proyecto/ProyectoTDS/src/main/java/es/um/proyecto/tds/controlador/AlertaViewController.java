@@ -1,7 +1,6 @@
 package es.um.proyecto.tds.controlador;
 
 
-import es.um.proyecto.tds.modelo.Alerta;
 import es.um.proyecto.tds.modelo.Categoria;
 import es.um.proyecto.tds.modelo.Periodicidad;
 import javafx.collections.FXCollections;
@@ -66,9 +65,7 @@ public class AlertaViewController {
     private void recargar() {
         try {
         	categorias.setAll(controlador.listarCategorias());
-        	
-        	Categoria cat = new Categoria("Ninguna");
-        	categorias.add(cat);
+        	categorias.add(new Categoria("Ninguna"));
         } catch (Exception e) {
             mostrarError(e.getMessage());
         }
@@ -101,6 +98,7 @@ public class AlertaViewController {
     
     private void limpiarCasillas() {
     	txtLimiteGasto.clear();
+    	rbSemanal.setSelected(true);
     	cmbCategoria.getSelectionModel().selectLast();
     }
 }

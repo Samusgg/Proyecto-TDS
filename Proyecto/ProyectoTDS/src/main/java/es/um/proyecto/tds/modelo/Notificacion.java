@@ -8,6 +8,12 @@ public class Notificacion {
 	private LocalDate fecha;
 	private boolean leida;
 	
+	public Notificacion(int alerta, LocalDate fecha, boolean leida) {
+		this.alerta = alerta;
+		this.fecha = fecha;
+		this.leida = leida;
+	}
+	
 	public int getAlerta() {
 		return alerta;
 	}

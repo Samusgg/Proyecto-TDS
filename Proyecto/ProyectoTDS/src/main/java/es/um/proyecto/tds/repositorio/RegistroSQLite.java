@@ -1,5 +1,6 @@
 package es.um.proyecto.tds.repositorio;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -8,6 +9,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import es.um.proyecto.tds.modelo.Alerta;
 import es.um.proyecto.tds.modelo.Categoria;
 import es.um.proyecto.tds.modelo.Divisa;
 import es.um.proyecto.tds.modelo.Registro;
@@ -16,7 +19,7 @@ import es.um.proyecto.tds.repositorio.dao.RegistroDAO;
 enum RegistroSQLite implements RegistroDAO {
 	INSTANCE;
 	
-	private static final String SQL_CONSULTA_ALL = """
+	private static final String SQL_SELECT_ALL = """
 												SELECT id, concepto, cantidad, fecha, metodoPago, divisa, categoria, cuentaCompartida, participante FROM Registro
 											   """;
 	
@@ -25,9 +28,13 @@ enum RegistroSQLite implements RegistroDAO {
 												VALUES (?,?,?,?,?,?,?,?)
 											 """;
 	
-	private static final String SQL_CONSULTA = """
+	private static final String SQL_SELECT_BY_ID = """
 												SELECT id, concepto, cantidad, fecha, metodoPago, divisa, categoria, cuentaCompartida, participante FROM Registro WHERE id = ?
 											   """;
+	
+	private static final String SQL_SELECT_BY_CATEGORY = """
+			SELECT id, concepto, cantidad, fecha, metodoPago, divisa, categoria, cuentaCompartida, participante FROM Registro WHERE categoria = ?
+		   """;
 	
 	private static final String SQL_DELETE = "DELETE FROM Registro WHERE id = ?";
 	
@@ -44,11 +51,71 @@ enum RegistroSQLite implements RegistroDAO {
 												WHERE id = ?
 											  """;
 	
+	
+	@Override
+	public Optional<Registro> getById(int id) throws Exception  {
+		try(SQLiteConection sqlCon = new SQLiteConection()){
+			Connection c = sqlCon.getConexion();
+			PreparedStatement stm = c.prepareStatement(SQL_SELECT_BY_ID);
+			stm.setInt(1, id);
+			
+			ResultSet resultado = stm.executeQuery();
+		
+			Optional<Registro> regOpt = Optional.empty();
+			if(resultado.next()) {				
+				Registro registro = new Registro();
+				registro.setId(resultado.getInt(1));
+				registro.setConcepto(resultado.getString(2));
+				registro.setCantidad(resultado.getBigDecimal(3));
+				registro.setFecha(LocalDate.parse(resultado.getString(4)));
+				registro.setMetodoPago(resultado.getString(5));
+				registro.setDivisa(Divisa.valueOf(resultado.getString(6)));
+				Categoria categoria = new Categoria(resultado.getString(7));
+				registro.setCategoria(categoria);
+				registro.setCuentaCompartida(resultado.getString(8));
+				registro.setParticipante(resultado.getString(9));
+				
+				regOpt = Optional.of(registro);
+			}	
+			return regOpt;
+		}
+	}
+	
+	
+	@Override
+	public List<Registro> getByCategory(Categoria categoria) throws Exception {
+		try(SQLiteConection sqlCon = new SQLiteConection()){
+			Connection c = sqlCon.getConexion();
+			PreparedStatement stm = c.prepareStatement(SQL_SELECT_BY_CATEGORY);
+			stm.setString(1, categoria.getNombre());
+			
+			ResultSet resultado = stm.executeQuery();
+		
+			List<Registro> listaRegistro = new ArrayList<>();
+			
+			while(resultado.next()) {
+				int id = resultado.getInt(1);
+				String concepto = resultado.getString(2);
+				BigDecimal cantidad = resultado.getBigDecimal(3);
+				LocalDate fecha = LocalDate.parse(resultado.getString(4));
+				String metodoPago = resultado.getString(5);
+				Divisa divisa = Divisa.valueOf(resultado.getString(6));
+				String cuentaCompartida = resultado.getString(8);
+				String participante = resultado.getString(9);
+				
+				Registro registro = new Registro(id, concepto, cantidad, fecha, metodoPago, divisa, categoria, cuentaCompartida, participante);
+				listaRegistro.add(registro);
+			}
+			
+			return listaRegistro;
+		}
+	}
+	
 	@Override
 	public List<Registro> getAll() throws Exception  {
 		try(SQLiteConection sqlCon = new SQLiteConection()){
 			Connection c = sqlCon.getConexion();
-			PreparedStatement stm = c.prepareStatement(SQL_CONSULTA_ALL);
+			PreparedStatement stm = c.prepareStatement(SQL_SELECT_ALL);
 			
 			ResultSet resultado = stm.executeQuery();
 		
@@ -95,34 +162,7 @@ enum RegistroSQLite implements RegistroDAO {
 		}
 	}
 	
-	@Override
-	public Optional<Registro> getById(int id) throws Exception  {
-		try(SQLiteConection sqlCon = new SQLiteConection()){
-			Connection c = sqlCon.getConexion();
-			PreparedStatement stm = c.prepareStatement(SQL_CONSULTA);
-			stm.setInt(1, id);
-			
-			ResultSet resultado = stm.executeQuery();
-		
-			Optional<Registro> regOpt = Optional.empty();
-			if(resultado.next()) {				
-				Registro registro = new Registro();
-				registro.setId(resultado.getInt(1));
-				registro.setConcepto(resultado.getString(2));
-				registro.setCantidad(resultado.getBigDecimal(3));
-				registro.setFecha(LocalDate.parse(resultado.getString(4)));
-				registro.setMetodoPago(resultado.getString(5));
-				registro.setDivisa(Divisa.valueOf(resultado.getString(6)));
-				Categoria categoria = new Categoria(resultado.getString(7));
-				registro.setCategoria(categoria);
-				registro.setCuentaCompartida(resultado.getString(8));
-				registro.setParticipante(resultado.getString(9));
-				
-				regOpt = Optional.of(registro);
-			}	
-			return regOpt;
-		}
-	}
+	
 	
 	@Override
 	public void actualizar(Registro r) throws Exception {
@@ -152,4 +192,6 @@ enum RegistroSQLite implements RegistroDAO {
 			stm.executeUpdate();
 		}
 	}
+
+	
 }

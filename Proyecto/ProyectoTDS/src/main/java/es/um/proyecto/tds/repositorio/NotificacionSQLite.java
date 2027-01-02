@@ -16,9 +16,9 @@ enum NotificacionSQLite implements NotificacionDAO{
 	
 	private static final String SQL_INSERT = "INSERT INTO Notificacion (alerta, fecha, leida) VALUES (?,?,?)";
 	
-	private static final String SQL_CONSULTA_ALL = "SELECT alerta, fecha, leida FROM Notificacion";
+	private static final String SQL_SELECT_ALL = "SELECT alerta, fecha, leida FROM Notificacion";
 
-	private static final String SQL_CONSULTA = "SELECT alerta, fecha, leida FROM Notificacion WHERE alerta = ? AND fecha = ?";
+	private static final String SQL_SELECT_BY = "SELECT alerta, fecha, leida FROM Notificacion WHERE alerta = ? AND fecha = ?";
 	
 	private static final String SQL_DELETE = "DELETE FROM Notificacion WHERE alerta = ? AND fecha = ?";
 	
@@ -28,16 +28,16 @@ enum NotificacionSQLite implements NotificacionDAO{
 	public List<Notificacion> getAll() throws Exception  {
 		try(SQLiteConection sqlCon = new SQLiteConection()){
 			Connection c = sqlCon.getConexion();
-			PreparedStatement stm = c.prepareStatement(SQL_CONSULTA_ALL);
+			PreparedStatement stm = c.prepareStatement(SQL_SELECT_ALL);
 			
 			ResultSet resultado = stm.executeQuery();
 		
 			List<Notificacion> listaNotificacion = new ArrayList<>();
 			while(resultado.next()) {
-				Notificacion notificacion = new Notificacion();
-				notificacion.setAlerta(resultado.getInt(1));
-				notificacion.setFecha(LocalDate.parse(resultado.getString(2)));
-				notificacion.setLeida((resultado.getInt(1) == 1) ? true : false);
+				int alerta = resultado.getInt(1);
+				LocalDate fecha = LocalDate.parse(resultado.getString(2));
+				boolean leida = resultado.getInt(1) == 1 ? true : false;
+				Notificacion notificacion = new Notificacion(alerta, fecha, leida);
 				
 				listaNotificacion.add(notificacion);
 			}
@@ -50,6 +50,7 @@ enum NotificacionSQLite implements NotificacionDAO{
 		try(SQLiteConection sqlCon = new SQLiteConection()){
 			Connection c = sqlCon.getConexion();
 			PreparedStatement stm = c.prepareStatement(SQL_INSERT);
+			
 			stm.setInt(1, notificacion.getAlerta());
 			stm.setString(2, notificacion.getFecha().toString());
 			stm.setInt(3, notificacion.isLeida() ? 1 : 0);
@@ -61,7 +62,7 @@ enum NotificacionSQLite implements NotificacionDAO{
 	public Optional<Notificacion> getById(int alerta, String fecha) throws Exception  {
 		try(SQLiteConection sqlCon = new SQLiteConection()){
 			Connection c = sqlCon.getConexion();
-			PreparedStatement stm = c.prepareStatement(SQL_CONSULTA);
+			PreparedStatement stm = c.prepareStatement(SQL_SELECT_BY);
 			stm.setInt(1, alerta);
 			stm.setString(2, fecha);
 			
@@ -69,10 +70,9 @@ enum NotificacionSQLite implements NotificacionDAO{
 		
 			Optional<Notificacion> notiOpt = Optional.empty();
 			if(resultado.next()) {
-				Notificacion notificacion = new Notificacion();
-				notificacion.setAlerta(resultado.getInt(1));
-				notificacion.setFecha(LocalDate.parse(resultado.getString(2)));
-				notificacion.setLeida((resultado.getInt(1) == 1) ? true : false);
+				LocalDate fechaNotificacion = LocalDate.parse(resultado.getString(2));
+				boolean leida = resultado.getInt(1) == 1 ? true : false;
+				Notificacion notificacion = new Notificacion(alerta, fechaNotificacion, leida);
 				
 				notiOpt = Optional.of(notificacion);
 			}

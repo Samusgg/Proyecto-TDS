@@ -44,8 +44,10 @@ public interface IControladorRegistro {
 	void borrarRegistro(int id) throws Exception;
 	
 	// métodos para controlar las Alertas
-	List<Alerta> listarAlertas() throws Exception;
+	List<Alerta> getAlertasAll() throws Exception;
 
+	List<Alerta> getAlertasBy(Categoria categoria) throws Exception;
+	
 	void crearAlertas(double limite, Categoria categoria, Periodicidad periodicidad) throws Exception;
 
 	void modificarAlertas(int id, double limite, Categoria categoria, Periodicidad periodicidad) throws Exception;

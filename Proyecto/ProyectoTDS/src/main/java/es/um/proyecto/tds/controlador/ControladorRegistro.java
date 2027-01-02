@@ -11,7 +11,9 @@ import es.um.proyecto.tds.repositorio.*;
 import es.um.proyecto.tds.repositorio.dao.AlertaDAO;
 import es.um.proyecto.tds.repositorio.dao.CategoriaDAO;
 import es.um.proyecto.tds.repositorio.dao.FactoryDAO;
+import es.um.proyecto.tds.repositorio.dao.NotificacionDAO;
 import es.um.proyecto.tds.repositorio.dao.RegistroDAO;
+import javafx.scene.control.Alert;
 
 // Controlador de registros Y CATEGORÍAS concreto. (Singleton)
 
@@ -23,12 +25,14 @@ public enum ControladorRegistro implements IControladorRegistro {
 	private final CategoriaDAO categoriaDAO;
 	private final RegistroDAO registroDAO;
 	private final AlertaDAO alertaDAO;
+	private final NotificacionDAO notificacionDAO;
 	
 	ControladorRegistro() {
 		FactoryDAO factory = FactoryDAO.getFactoryDAO();
 		this.categoriaDAO = factory.getCategoriaDAO();
 		this.registroDAO = factory.getRegistroDAO();
 		this.alertaDAO = factory.getAlertaDAO();
+		this.notificacionDAO = factory.getNotificacionDAO();
 	}
 
 	// CATEGORÍAS -----------------------------------------------------------
@@ -139,15 +143,14 @@ public enum ControladorRegistro implements IControladorRegistro {
 	public void borrarCategoria(String nombre) throws Exception {
 		// nombre valido?
 		String nombreBuscado = normalizarNombre(nombre);
-		if (nombreBuscado.isEmpty()) {
-			throw new IllegalArgumentException(
-					"Debe indicar el nombre de la categoría a borrar e indicar un nombre válido.");
-		}
+		if (nombreBuscado.isEmpty())
+			throw new IllegalArgumentException("Debe indicar el nombre de la categoría a borrar e indicar un nombre válido.");
+		
 		// existe la categoria con ese nombre en la BD?
 		Categoria existente = buscarCategoria(nombreBuscado);
-		if (existente == null) {
+		if (existente == null)
 			throw new IllegalArgumentException("La categoría '" + nombreBuscado + "' no existe en la BD.");
-		}
+		
 
 		// SOLO se borra si no hay ningún gasto con esa categoria
 		String nombreReal = existente.getNombre();
@@ -199,15 +202,44 @@ public enum ControladorRegistro implements IControladorRegistro {
 
 	@Override
 	public void crearRegistro(Registro registro) throws Exception {
-		if (registro == null) {
+		if (registro == null)
 			throw new IllegalArgumentException("El registro no puede ser nulo.");
-		}
-		if (registro.getId() != 0) {
+		
+		if (registro.getId() != 0)
 			throw new IllegalArgumentException("Un registro nuevo no puede tener id asignado.");
-		}
+		
 		validarRegistro(registro);
+		
 		try {
 			registroDAO.crear(registro);
+			
+			List<Registro> registros = registroDAO.getByCategory(registro.getCategoria());
+			BigDecimal suma = registros.stream()
+				    .map(Registro::getCantidad)
+				    .reduce(BigDecimal.ZERO, BigDecimal::add);
+			
+			System.out.println("Suma de gastos: "+suma);
+			double limite = 0;
+			
+			Optional<Alerta> alerta = alertaDAO.getByCategory(registro.getCategoria())
+												.stream()
+												.filter(a -> a.getLimite() < suma.doubleValue())
+												.findFirst();
+			
+			if(alerta.isPresent()) {
+				Alerta alertaSuperada = alerta.get();
+				
+				//Generar notificación
+				Notificacion notificacion = new Notificacion(alertaSuperada.getId(), LocalDate.now(), false);
+				notificacionDAO.crear(notificacion);
+				limite = alertaSuperada.getLimite();
+				
+				Alert warning = new Alert(Alert.AlertType.WARNING);
+				warning.setTitle("Notificación");
+				warning.setHeaderText(null);
+				warning.setContentText("Se ha excedido el límite de gasto "+limite+" con una cantidad de "+suma+" en la categoría "+registro.getCategoria());
+				warning.showAndWait();
+			}
 		} catch (Exception e) {
 			System.err.println("[ControladorRegistro] No se pudo guardar el gasto en la base de datos. Detalle: "
 					+ e.getMessage());
@@ -217,8 +249,7 @@ public enum ControladorRegistro implements IControladorRegistro {
 	}
 
 	@Override
-	public void crearRegistro(LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto,
-			String metodoPago) throws Exception {
+	public void crearRegistro(LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto, String metodoPago) throws Exception {
 		Registro registro = new Registro(fecha, cantidad, categoria);
 		registro.setConcepto(concepto != null ? concepto : "");
 		registro.setMetodoPago(metodoPago != null ? metodoPago : "");
@@ -227,12 +258,12 @@ public enum ControladorRegistro implements IControladorRegistro {
 
 	@Override
 	public void modificarRegistro(Registro registro) throws Exception {
-		if (registro == null) {
+		if (registro == null)
 			throw new IllegalArgumentException("El registro no puede ser nulo.");
-		}
-		if (registro.getId() <= 0) {
+		
+		if (registro.getId() <= 0)
 			throw new IllegalArgumentException("El registro debe tener un id válido para poder modificarse.");
-		}
+		
 		obtenerRegistro(registro.getId());
 		validarRegistro(registro);
 
@@ -247,8 +278,7 @@ public enum ControladorRegistro implements IControladorRegistro {
 	}
 
 	@Override
-	public void modificarRegistro(int id, LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto,
-			String metodoPago) throws Exception {
+	public void modificarRegistro(int id, LocalDate fecha, BigDecimal cantidad, Categoria categoria, String concepto, String metodoPago) throws Exception {
 		Registro registro = obtenerRegistro(id);
 		registro.setFecha(fecha);
 		registro.setCantidad(cantidad);
@@ -278,17 +308,17 @@ public enum ControladorRegistro implements IControladorRegistro {
 
 	// Quitamos espacios al principio y al final y todo a minusculas
 	private String normalizarNombre(String nombre) {
-		if (nombre == null) {
+		if (nombre == null)
 			return "";
-		}
+		
 		return nombre.trim().toLowerCase();
 	}
 
 	private Categoria buscarCategoria(String nombre) throws Exception {
 		String nombreBuscado = normalizarNombre(nombre);
-		if (nombreBuscado.isEmpty()) {
+		if (nombreBuscado.isEmpty())
 			return null;
-		}
+		
 		return listarCategorias().stream()
 				.filter(c -> c.getNombre() != null && normalizarNombre(c.getNombre()).equals(nombreBuscado)).findFirst()
 				.orElse(null);
@@ -304,14 +334,14 @@ public enum ControladorRegistro implements IControladorRegistro {
 		List<String> errores = new ArrayList<>();
 
 		// fecha valida
-		if (registro.getFecha() == null) {
+		if (registro.getFecha() == null)
 			errores.add("Falta la fecha.");
-		}
+		
 
 		// cantidad positiva
-		if (registro.getCantidad() == null || registro.getCantidad().compareTo(BigDecimal.ZERO) <= 0) {
+		if (registro.getCantidad() == null || registro.getCantidad().compareTo(BigDecimal.ZERO) <= 0)
 			errores.add("El importe debe ser un mayor que 0.");
-		}
+		
 
 		// categoria valida y existente
 		String nombreCategoria = registro.getCategoria() != null ? registro.getCategoria().getNombre() : null;
@@ -327,13 +357,26 @@ public enum ControladorRegistro implements IControladorRegistro {
 		}
 
 		// si hay algun error, debemos lanzar la expcepcion
-		if (!errores.isEmpty()) {
+		if (!errores.isEmpty())
 			throw new IllegalArgumentException("No se puede guardar el registro:\n - " + String.join("\n - ", errores));
-		}
+		
 	}
 
 	@Override
-	public List<Alerta> listarAlertas() throws Exception {
+	public List<Alerta> getAlertasAll() throws Exception {
+		try {
+			return alertaDAO.getAll();
+		} catch (Exception e) {
+			System.err
+					.println("[ControladorRegistro] No se pudieron cargar las alertas de la base de datos. Detalle: "
+							+ e.getMessage());
+			e.printStackTrace();
+			throw new Exception("No se pudieron cargar las alertas de la base de datos.", e);
+		}
+	}
+	
+	@Override
+	public List<Alerta> getAlertasBy(Categoria categoria) throws Exception {
 		try {
 			return alertaDAO.getAll();
 		} catch (Exception e) {
@@ -362,13 +405,14 @@ public enum ControladorRegistro implements IControladorRegistro {
 	@Override
 	public void modificarAlertas(int id, double limite, Categoria categoria, Periodicidad periodicidad)
 			throws Exception {
-		// TODO Auto-generated method stub
+		Alerta alerta = new Alerta(limite, categoria, periodicidad);
+		alerta.setId(id);
+		alertaDAO.actualizar(alerta);
 		
 	}
 
 	@Override
 	public void borrarAlertas(int id) throws Exception {
-		// TODO Auto-generated method stub
-		
+		alertaDAO.borrar(id);
 	}
 }

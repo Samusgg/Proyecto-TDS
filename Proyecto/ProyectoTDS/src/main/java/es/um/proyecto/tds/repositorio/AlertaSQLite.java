@@ -18,7 +18,7 @@ enum AlertaSQLite implements AlertaDAO{
 
 	private static final String SQL_INSERT = "INSERT INTO Alerta (limite, periodicidad, categoria) VALUES (?,?,?)";
 		
-	private static final String SQL_CONSULTA_ALL = """
+	private static final String SQL_SELECT_ALL = """
 		    SELECT
 		        a.id,
 		        a.limite,
@@ -28,7 +28,18 @@ enum AlertaSQLite implements AlertaDAO{
 		    LEFT JOIN Categoria c ON a.categoria = c.nombre
 		    """;
 
-		private static final String SQL_CONSULTA = """
+	private static final String SQL_SELECT_BY_ID = """
+	    SELECT
+	        a.id,
+	        a.limite,
+	        a.periodicidad,
+	        c.nombre
+	    FROM Alerta a
+	    LEFT JOIN Categoria c ON a.categoria = c.nombre
+	    WHERE a.id = ?
+	    """;
+	
+	private static final String SQL_SELECT_BY_CATEGORY = """
 		    SELECT
 		        a.id,
 		        a.limite,
@@ -36,7 +47,7 @@ enum AlertaSQLite implements AlertaDAO{
 		        c.nombre
 		    FROM Alerta a
 		    LEFT JOIN Categoria c ON a.categoria = c.nombre
-		    WHERE a.id = ?
+		    WHERE c.nombre = ?
 		    """;
 	
 	private static final String SQL_DELETE = "DELETE FROM Alerta WHERE id = ?";
@@ -58,10 +69,28 @@ enum AlertaSQLite implements AlertaDAO{
 	}
 	
 	@Override
+	public Optional<Alerta> getById(int id) throws Exception  {
+		try(SQLiteConection sqlCon = new SQLiteConection()){
+			Connection c = sqlCon.getConexion();
+			PreparedStatement stm = c.prepareStatement(SQL_SELECT_BY_ID);
+			stm.setInt(1, id);
+			
+			ResultSet resultado = stm.executeQuery();
+		
+			Optional<Alerta> alertaOpt = Optional.empty();
+			
+			if(resultado.next()) 
+				alertaOpt = Optional.of(reconstruir(resultado));
+			
+			return alertaOpt;
+		}
+	}
+	
+	@Override
 	public List<Alerta> getAll() throws Exception  {
 		try(SQLiteConection sqlCon = new SQLiteConection()){
 			Connection c = sqlCon.getConexion();
-			PreparedStatement stm = c.prepareStatement(SQL_CONSULTA_ALL);
+			PreparedStatement stm = c.prepareStatement(SQL_SELECT_ALL);
 			
 			ResultSet resultado = stm.executeQuery();
 		
@@ -75,20 +104,20 @@ enum AlertaSQLite implements AlertaDAO{
 	}
 	
 	@Override
-	public Optional<Alerta> getById(int id) throws Exception  {
+	public List<Alerta> getByCategory(Categoria categoria) throws Exception {
 		try(SQLiteConection sqlCon = new SQLiteConection()){
 			Connection c = sqlCon.getConexion();
-			PreparedStatement stm = c.prepareStatement(SQL_CONSULTA);
-			stm.setInt(1, id);
+			PreparedStatement stm = c.prepareStatement(SQL_SELECT_BY_CATEGORY);
+			stm.setString(1, categoria.getNombre());
 			
 			ResultSet resultado = stm.executeQuery();
 		
-			Optional<Alerta> alertaOpt = Optional.empty();
+			List<Alerta> listaAlertas = new ArrayList<>();
 			
-			if(resultado.next()) 
-				alertaOpt = Optional.of(reconstruir(resultado));
+			while(resultado.next()) 
+				listaAlertas.add(reconstruir(resultado));
 			
-			return alertaOpt;
+			return listaAlertas;
 		}
 	}
 	
@@ -136,5 +165,4 @@ enum AlertaSQLite implements AlertaDAO{
 			stm.executeUpdate();
 		}
 	}
-	
 }

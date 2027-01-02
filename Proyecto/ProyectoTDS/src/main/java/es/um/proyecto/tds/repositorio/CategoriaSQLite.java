@@ -89,10 +89,7 @@ enum CategoriaSQLite implements CategoriaDAO{
 	
 			// hay que pasar a la siguiente linea primero
 			// la 1ra es la buena que contiene la primera categoria
-			if (rs.next()) {
-				Categoria cat = new Categoria(rs.getString(1));
-				return Optional.of(cat);
-			}
+			if (rs.next()) return Optional.of(new Categoria(rs.getString(1)));
 			return Optional.empty();
 		}
 	}

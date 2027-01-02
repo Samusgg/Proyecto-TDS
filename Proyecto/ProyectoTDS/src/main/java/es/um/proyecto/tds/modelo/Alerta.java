@@ -41,4 +41,12 @@ public class Alerta {
 	public void setPeriodicidad(Periodicidad periodicidad) {
 		this.periodicidad = periodicidad;
 	}
+
+	@Override
+	public String toString() {
+		return "Alerta [id=" + id + ", limite=" + limite + ", categoria=" + categoria + ", Fecha de inicio=" + periodicidad.getInicioPeriodo().toString()+", Fecha de fin="+periodicidad.getFinPeriodo().toString()
+				+ "]";
+	}
+	
+	
 }
